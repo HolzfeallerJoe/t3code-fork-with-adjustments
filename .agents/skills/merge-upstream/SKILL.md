@@ -83,7 +83,7 @@ Standing rules:
 
 - **Deleted workflows stay deleted.** The fork removes every workflow it cannot run — the table in [`FORK.md`](../../../FORK.md#workflows-the-fork-does-not-run) is the authoritative list, mirrored by `IGNORE_PATHS` in `sync-upstream.yml`. Any of these that upstream edits comes back as a **modify/delete** conflict; `merge=ours` does not prevent that (it only covers content conflicts), so the resolution is always `git rm -f <path>`. Keep `issue-labels.yml`, `pr-size.yml`, and `pr-vouch.yml` — they run on stock runners with only `GITHUB_TOKEN`. If upstream adds a _new_ workflow, keep it only if it needs neither a `blacksmith-*` runner nor secrets the fork lacks; otherwise delete it with its helper scripts and add it to both the FORK.md table and `IGNORE_PATHS`. The same goes for a new `.github/scripts` helper that only parses a deleted workflow (precedent: `vercel-deployment-output.test.cjs` in v0.1.2). A helper that local tooling imports stays and stays out of `IGNORE_PATHS`, which pins paths to the fork's copy: `ci-changes.cjs` backs `vp run check:changed`.
 - `.github/workflows/sync-upstream.yml` is fork-only; keep the fork's version unless upstream's tooling changed in a way it must track.
-- Package manager is pnpm (`packageManager: pnpm@12.14.0`). Fork scripts shell out via pnpm; if upstream changes the package manager again, update `scripts/prepare-fork-build.ts` and `scripts/build-fork-installer.ts` to match (precedent: commit `ef91120b2`).
+- Package manager is pnpm (see `packageManager` in `package.json`). Fork scripts shell out via pnpm; if upstream changes the package manager again, update `scripts/prepare-fork-build.ts` and `scripts/build-fork-installer.ts` to match (precedent: commit `ef91120b2`).
 - On `pnpm-lock.yaml` conflicts, take upstream's file whole (`git checkout --theirs -- pnpm-lock.yaml`) and then run `pnpm install` to reconcile; never hand-merge the lockfile.
 - On conflicts in files the fork only touched for formatting, take upstream and re-apply nothing.
 
@@ -95,7 +95,11 @@ Walk the inventory from step 2/3 and check each feature's integration points aga
 
 Land these as a follow-up commit, e.g. `Realign fork features with upstream <tag> conventions`, so the merge commit stays a merge. The pre-commit hook lints every file the merge stages, so a fork file upstream also touched may need its fix inside the merge commit; do not skip the hook.
 
-Since v0.1.11 the web UI is localized (`docs/internals/14_i18n.md`) and `t3code/no-untranslated-copy` errors on fork copy that is not wrapped. New fork strings need `gt()`/`<T>`/`msg()` plus a translation in every `apps/web/src/i18n/translations/*.json`. On Windows, `gt generate` reorders whole catalogs and `pnpm i18n:check` cannot spawn `gt`: append only the new keys to the merged catalogs, and compare them by hand against `gt generate --config <temp config>` output. Both sides append to the end of each catalog, so catalog conflicts are never real: rebuild each file as upstream's catalog plus the keys the fork added since the last tag (parse `git show <ref>:<path>` for both), run `vp fmt` on it, and confirm `git diff <tag> -- <catalog>` only appends.
+Since v0.1.11 the web UI is localized (`docs/internals/14_i18n.md`) and `t3code/no-untranslated-copy` errors on fork copy that is not wrapped. Since v0.1.15 (General Translation v12) messages are tagged templates: `` gt`Context ${{ value }}` ``, `` gt({ context: "…" })`Ctx` ``, `` msg`${{ percent }} left` ``; the call form `gt("…", { value })` no longer typechecks. New fork strings need one of those or `<T>`, plus a translation in every `apps/web/src/i18n/translations/*.json` (`pl` joined in v0.1.15).
+
+Both sides append to the end of each catalog, so catalog conflicts are never real: take upstream's catalogs whole in the merge commit, then in the realign commit append the fork's keys to each one, run `vp fmt` on them, and confirm `git diff <tag> -- <catalog>` only appends. On Windows, `gt generate` (run it as `node node_modules/gt/bin/main.js generate` in `apps/web`) reorders whole catalogs, so use its output only to read off the fork's keys (the ones missing from upstream's `en.json`), then restore upstream's files and append. `node scripts/i18n-check.ts` works on Windows and must pass afterwards.
+
+When upstream changes how keys are hashed or how values are stored (v0.1.15 did both), every fork key changes. The generated `en.json` lists the fork's new keys in the same order as the old ones, so pair them up by position, assert that each old English value converts to the new one, and carry each locale's translation across in the new shape (`"Kontext {value}"` became `["Kontext ", ["value"]]`).
 
 ## 7. Verify
 
@@ -109,7 +113,9 @@ pnpm fmt:check
 pnpm lint
 ```
 
-Then run the fork-owned tests directly, e.g. `apps/web/src/lib/usageLimits.test.ts`, `apps/web/src/modelSelection.test.ts`, `packages/shared/src/serverSettings.test.ts`, `apps/desktop/src/updates/DesktopUpdates.test.ts`, `apps/desktop/src/settings/DesktopClientSettings.test.ts`. On Windows, `DesktopClientSettings`' symlink test and `DesktopUpdates`' Linux `.deb` and two update-restart-marker tests (since v0.1.10) fail on path separators in upstream code; that is not merge breakage.
+Then run the fork-owned tests directly, e.g. `apps/web/src/lib/usageLimits.test.ts`, `apps/web/src/modelSelection.test.ts`, `packages/shared/src/serverSettings.test.ts`, `apps/desktop/src/updates/DesktopUpdates.test.ts`, `apps/desktop/src/settings/DesktopClientSettings.test.ts`. On Windows, `DesktopUpdates`' Linux `.deb` test and its "marks the backend stop for an install as an update restart" test fail on path separators in upstream code (as of v0.1.15; the set has shifted between releases, and `DesktopClientSettings`' symlink test has failed there too); that is not merge breakage.
+
+Also run `pnpm knip:check`. Upstream prunes tests between releases, and a script whose only other caller was a test becomes unused here once only a deleted workflow runs it (precedent: `scripts/generate-release-notes.ts` in v0.1.15). Add those to `knip.jsonc` with a `// Fork:` comment.
 
 Report failures honestly, including any that were already failing before the merge (check with `git stash`/`git worktree` on the pre-merge commit if unsure).
 

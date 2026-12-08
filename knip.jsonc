@@ -49,6 +49,7 @@
         "verify-windows-desktop-artifact.ts",
         // Fork: only the release and CI workflows the fork deletes (FORK.md) run these.
         "build-cli-archive.ts",
+        "generate-release-notes.ts",
         "resolve-nightly-release.ts",
         "smoke-cli-archive.ts",
       ],
@@ -135,7 +136,12 @@
     "apps/mobile-nitro": {
       // A ui primitive the trial's thread and PR screens adopt next; nothing renders it yet.
       // Nitro UI loads the bundler plugin by its path in app.json.
-      "ignore": ["src/ui/EnvironmentConnectionNotice.tsx", "bundler/stripImportMetaEnv.ts"],
+      // Fork: only mobile-nitro-cd.yml, which the fork deletes (FORK.md), runs ios-release-identity.ts.
+      "ignore": [
+        "src/ui/EnvironmentConnectionNotice.tsx",
+        "bundler/stripImportMetaEnv.ts",
+        "scripts/ios-release-identity.ts",
+      ],
     },
     "apps/mobile": {
       // Expo loads plugins and the fingerprint config by string; Metro embeds the browser entry in the native WebView.

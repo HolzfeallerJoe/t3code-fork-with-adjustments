@@ -19,7 +19,7 @@ export function SidebarForkUpdatePill() {
   const [dismissed, setDismissed] = useState(false);
 
   const visible = isElectron && shouldShowForkUpdateNotification(state) && !dismissed;
-  const tooltip = state ? getForkUpdateTooltip(state, messages) : gt("Fork status");
+  const tooltip = state ? getForkUpdateTooltip(state, messages) : gt`Fork status`;
 
   if (!visible || !state) return null;
 
@@ -91,7 +91,7 @@ export function SidebarForkUpdatePill() {
             render={
               <button
                 type="button"
-                aria-label={gt("Dismiss")}
+                aria-label={gt`Dismiss`}
                 className="mr-1.5 inline-flex size-5 items-center justify-center rounded-md text-accent-foreground/60 transition-colors hover:text-accent-foreground"
                 onClick={() => setDismissed(true)}
               >

@@ -6,6 +6,7 @@ import { Fragment } from "react";
 import type { UsageLimitDisplayMode } from "@t3tools/contracts/settings";
 
 import { usePrimarySettings } from "../hooks/useSettings";
+import { useFormattingLocale } from "../i18n/I18nProvider";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { formatContextWindowTokens } from "../lib/contextWindow";
 import {
@@ -84,9 +85,11 @@ function UsageLimitStrip({
 }: UsageLimitStripProps) {
   const gt = useGT();
   const messages = useMessages();
+  const formattingLocale = useFormattingLocale();
   const contextPercent = formatContextPercentage(contextWindow?.usedPercentage ?? null);
   const contextValue =
-    contextPercent ?? (contextWindow ? formatContextWindowTokens(contextWindow.usedTokens) : null);
+    contextPercent ??
+    (contextWindow ? formatContextWindowTokens(contextWindow.usedTokens, formattingLocale) : null);
   const windows = rateLimits?.windows ?? [];
   const visibleWindows = windows.slice(0, 3);
   const hasContextWindow = contextWindow !== null && contextValue !== null;
@@ -97,7 +100,7 @@ function UsageLimitStrip({
   }
 
   const summaries = [
-    hasContextWindow ? gt("Context {value}", { value: contextValue }) : null,
+    hasContextWindow ? gt`Context ${{ value: contextValue }}` : null,
     ...visibleWindows.map(
       (window) =>
         `${formatUsageWindowLabel(window, messages)} ${formatUsageLimitTooltipValue(
@@ -121,12 +124,12 @@ function UsageLimitStrip({
               "min-w-0 items-center gap-1 rounded-lg text-left transition-opacity hover:opacity-85",
               className,
             )}
-            aria-label={gt("Usage. {summary}.", { summary: summaries.join(". ") })}
+            aria-label={gt`Usage. ${{ summary: summaries.join(". ") }}.`}
           >
             {hasContextWindow ? (
               <UsageLimitItem
                 icon={GaugeIcon}
-                label={gt("Ctx", { $context: "abbreviation of context window" })}
+                label={gt({ context: "abbreviation of context window" })`Ctx`}
                 value={contextValue}
               />
             ) : null}
@@ -157,31 +160,22 @@ function UsageLimitStrip({
                   {contextWindow.maxTokens !== null && contextPercent
                     ? `${contextPercent} - ${formatContextWindowTokens(
                         contextWindow.usedTokens,
-                      )}/${formatContextWindowTokens(contextWindow.maxTokens ?? null)}`
-                    : gt("{tokens} tokens", {
-                        tokens: formatContextWindowTokens(contextWindow.usedTokens),
-                      })}
+                        formattingLocale,
+                      )}/${formatContextWindowTokens(contextWindow.maxTokens ?? null, formattingLocale)}`
+                    : gt`${{ tokens: formatContextWindowTokens(contextWindow.usedTokens, formattingLocale) }} tokens`}
                 </span>
               </>
             ) : null}
             {windows.map((window) => {
-              const reset = formatUsageLimitReset(window);
+              const reset = formatUsageLimitReset(window, formattingLocale);
+              const value = formatUsageLimitTooltipValue(window, usageLimitDisplayMode, messages);
               return (
                 <Fragment key={window.key}>
                   <span className="text-muted-foreground">
                     {formatUsageWindowLabel(window, messages)}
                   </span>
                   <span className="text-right font-medium text-foreground">
-                    {reset
-                      ? gt("{value} - resets {reset}", {
-                          value: formatUsageLimitTooltipValue(
-                            window,
-                            usageLimitDisplayMode,
-                            messages,
-                          ),
-                          reset,
-                        })
-                      : formatUsageLimitTooltipValue(window, usageLimitDisplayMode, messages)}
+                    {reset ? gt`${{ value }} - resets ${{ reset }}` : value}
                   </span>
                 </Fragment>
               );

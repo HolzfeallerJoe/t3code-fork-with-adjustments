@@ -528,11 +528,11 @@ export function ProviderModelsSection({
               <T>Default reasoning effort</T>
             </div>
             <div className="text-xs text-muted-foreground">
-              {gt("Used when a thread has no explicit {option} selection.", {
+              {gt`Used when a thread has no explicit ${{
                 option: (
-                  reasoningDefault.label ?? gt("Reasoning", { $context: "model option name" })
+                  reasoningDefault.label ?? gt({ context: "model option name" })`Reasoning`
                 ).toLowerCase(),
-              })}
+              }} selection.`}
             </div>
           </div>
           <Select
@@ -548,11 +548,11 @@ export function ProviderModelsSection({
               );
             }}
           >
-            <SelectTrigger className="w-full sm:w-40" aria-label={gt("Default reasoning effort")}>
+            <SelectTrigger className="w-full sm:w-40" aria-label={gt`Default reasoning effort`}>
               <SelectValue>
                 {getDefaultReasoningValue(defaultModelOptions, reasoningDefault.descriptorId) ===
                 MODEL_DEFAULT_VALUE
-                  ? gt("Model default")
+                  ? gt`Model default`
                   : (reasoningDefault.options.find(
                       (option) =>
                         option.id ===
@@ -560,7 +560,7 @@ export function ProviderModelsSection({
                           defaultModelOptions,
                           reasoningDefault.descriptorId,
                         ),
-                    )?.label ?? gt("Model default"))}
+                    )?.label ?? gt`Model default`)}
               </SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>

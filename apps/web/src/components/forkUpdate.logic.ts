@@ -35,9 +35,7 @@ export function getForkUpdateNotificationMessage(
   if (state.status === "update-available") {
     return state.latestCommitMessage
       ? resolve(
-          msg("Your fork has new commits. Rebuild and install a new version.\n\nLatest: {commit}", {
-            commit: state.latestCommitMessage,
-          }),
+          msg`Your fork has new commits. Rebuild and install a new version.\n\nLatest: ${{ commit: state.latestCommitMessage }}`,
         )
       : resolve(msg("Your fork has new commits. Rebuild and install a new version."));
   }
@@ -56,9 +54,7 @@ export function getForkUpdateTooltip(state: ForkUpdateState, resolve: MessageRes
   }
   if (state.status === "update-available") {
     return resolve(
-      msg("New commit {commit} available - rebuild your fork", {
-        commit: state.latestCommit?.slice(0, 7) ?? "unknown",
-      }),
+      msg`New commit ${{ commit: state.latestCommit?.slice(0, 7) ?? "unknown" }} available - rebuild your fork`,
     );
   }
   if (state.status === "error") {

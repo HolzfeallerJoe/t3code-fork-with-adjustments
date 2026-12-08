@@ -544,7 +544,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Time format`]
       : []),
     ...(settings.usageLimitDisplayMode !== DEFAULT_UNIFIED_SETTINGS.usageLimitDisplayMode
-      ? [gt("Usage limit display")]
+      ? [gt`Usage limit display`]
       : []),
     ...(settings.notificationMode !== DEFAULT_UNIFIED_SETTINGS.notificationMode
       ? [gt`Thread notifications`]
@@ -1275,13 +1275,11 @@ export function ChatSettingsPanel() {
       <SettingsSection id="composer" title={gt`Composer`}>
         <SettingsRow
           {...setting("usage-limit-display")}
-          description={gt(
-            "Choose whether toolbar limit chips show capacity left or quota already used.",
-          )}
+          description={gt`Choose whether toolbar limit chips show capacity left or quota already used.`}
           resetAction={
             settings.usageLimitDisplayMode !== DEFAULT_UNIFIED_SETTINGS.usageLimitDisplayMode ? (
               <SettingResetButton
-                ariaLabel={gt("Reset usage limit display to default")}
+                ariaLabel={gt`Reset usage limit display to default`}
                 onClick={() =>
                   updateSettings({
                     usageLimitDisplayMode: DEFAULT_UNIFIED_SETTINGS.usageLimitDisplayMode,
@@ -1301,13 +1299,13 @@ export function ChatSettingsPanel() {
                   updateSettings({ usageLimitDisplayMode: next });
                 }
               }}
-              aria-label={gt("Usage limit display")}
+              aria-label={gt`Usage limit display`}
             >
-              <Toggle value="remaining" aria-label={gt("Show usage limits remaining")}>
-                {gt("Remaining", { $context: "usage limit display" })}
+              <Toggle value="remaining" aria-label={gt`Show usage limits remaining`}>
+                {gt({ context: "usage limit display" })`Remaining`}
               </Toggle>
-              <Toggle value="used" aria-label={gt("Show usage limits used")}>
-                {gt("Used", { $context: "usage limit display" })}
+              <Toggle value="used" aria-label={gt`Show usage limits used`}>
+                {gt({ context: "usage limit display" })`Used`}
               </Toggle>
             </ToggleGroup>
           }

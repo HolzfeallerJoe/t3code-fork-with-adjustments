@@ -145,8 +145,8 @@ export function formatUsageLimitTooltipValue(
     return percent;
   }
   return mode === "remaining"
-    ? resolve(msg("{percent} left", { percent }))
-    : resolve(msg("{percent} used", { percent }));
+    ? resolve(msg`${{ percent }} left`)
+    : resolve(msg`${{ percent }} used`);
 }
 
 export function formatUsageWindowLabel(
@@ -156,17 +156,21 @@ export function formatUsageWindowLabel(
   return (
     window?.label ??
     formatDurationLabel(window?.windowDurationMins ?? null) ??
-    resolve(msg("Limit", { $context: "usage limit window" }))
+    resolve(msg({ context: "usage limit window" })`Limit`)
   );
 }
 
-export function formatUsageLimitReset(window: UsageLimitWindowSnapshot | null): string | null {
+// Callers pass `useFormattingLocale()` so the React Compiler re-formats on a language switch.
+export function formatUsageLimitReset(
+  window: UsageLimitWindowSnapshot | null,
+  locale: string | undefined,
+): string | null {
   if (!window?.resetsAt) {
     return null;
   }
   const includeWeekday =
     window.windowDurationMins !== null && window.windowDurationMins >= 7 * 24 * 60;
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
     ...(includeWeekday ? { weekday: "short" } : {}),
     hour: "numeric",
     minute: "2-digit",

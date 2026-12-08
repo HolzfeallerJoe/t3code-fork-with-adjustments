@@ -109,6 +109,7 @@ jobs:
           .github/workflows/mobile-dev-client.yml
           .github/workflows/mobile-eas-preview-build.yml
           .github/workflows/mobile-eas-production-build.yml
+          .github/workflows/mobile-nitro-cd.yml
           .github/scripts/mirror-play-apk.cjs
           .github/scripts/stage-preview-bundle.py
           .github/scripts/stage-preview-bundle.test.py
@@ -124,6 +125,8 @@ jobs:
           .github/scripts/set-mobile-version.cjs
           .github/scripts/set-release-version.cjs
           .github/scripts/workflow-credentials.test.cjs
+          .github/scripts/asc-next-build-number.mjs
+          .github/scripts/asc-next-build-number.test.mjs
           .github/actions/ci-changes/action.yml
           .github/actions/setup-ci-deps/action.yml
           "
