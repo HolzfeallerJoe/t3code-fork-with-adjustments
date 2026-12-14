@@ -97,7 +97,7 @@ Land these as a follow-up commit, e.g. `Realign fork features with upstream <tag
 
 Since v0.1.11 the web UI is localized (`docs/internals/14_i18n.md`) and `t3code/no-untranslated-copy` errors on fork copy that is not wrapped. Since v0.1.15 (General Translation v12) messages are tagged templates: `` gt`Context ${{ value }}` ``, `` gt({ context: "…" })`Ctx` ``, `` msg`${{ percent }} left` ``; the call form `gt("…", { value })` no longer typechecks. New fork strings need one of those or `<T>`, plus a translation in every `apps/web/src/i18n/translations/*.json` (`pl` joined in v0.1.15).
 
-Both sides append to the end of each catalog, so catalog conflicts are never real: take upstream's catalogs whole in the merge commit, then in the realign commit append the fork's keys to each one, run `vp fmt` on them, and confirm `git diff <tag> -- <catalog>` only appends. On Windows, `gt generate` (run it as `node node_modules/gt/bin/main.js generate` in `apps/web`) reorders whole catalogs, so use its output only to read off the fork's keys (the ones missing from upstream's `en.json`), then restore upstream's files and append. `node scripts/i18n-check.ts` works on Windows and must pass afterwards.
+The fork only appends to each catalog, so catalog conflicts are never real: take upstream's catalogs whole in the merge commit, then in the realign commit append the fork's keys to each one, run `vp fmt` on them, and confirm `git diff <tag> -- <catalog>` only appends. While the hashing is unchanged, the fork's keys are simply those in the pre-merge catalog (`HEAD^1`) that the last merged tag's catalog lacks. On Windows, `gt generate` (run it as `node node_modules/gt/bin/main.js generate` in `apps/web`) reorders whole catalogs, so use its output only to read off the fork's keys (the ones missing from upstream's `en.json`), then restore upstream's files and append. `node scripts/i18n-check.ts` works on Windows and must pass afterwards.
 
 When upstream changes how keys are hashed or how values are stored (v0.1.15 did both), every fork key changes. The generated `en.json` lists the fork's new keys in the same order as the old ones, so pair them up by position, assert that each old English value converts to the new one, and carry each locale's translation across in the new shape (`"Kontext {value}"` became `["Kontext ", ["value"]]`).
 
@@ -105,15 +105,15 @@ When upstream changes how keys are hashed or how values are stored (v0.1.15 did 
 
 A whole-release merge is the explicit exception to AGENTS.md's "no repo-wide checks" rule — the merge touches the entire tree, so narrow checks prove nothing:
 
-If `pnpm tc` fails with `Cannot find module ...typescript@<old>...`, pnpm left stale workspace `node_modules/.bin` shims after a dependency swap: delete the shims that name the old version and rerun `pnpm install --offline`. `vp` is not on PATH in PowerShell; use `pnpm exec vp`.
+If `pnpm check` fails with `Cannot find module ...typescript@<old>...`, pnpm left stale workspace `node_modules/.bin` shims after a dependency swap: delete the shims that name the old version and rerun `pnpm install --offline`. `vp` is not on PATH in PowerShell; use `pnpm exec vp`.
 
 ```bash
-pnpm tc                 # repo-wide typecheck
-pnpm fmt:check
-pnpm lint
+pnpm check              # format, lint and type errors repo-wide (plus marketing's astro check)
 ```
 
-Then run the fork-owned tests directly, e.g. `apps/web/src/lib/usageLimits.test.ts`, `apps/web/src/modelSelection.test.ts`, `packages/shared/src/serverSettings.test.ts`, `apps/desktop/src/updates/DesktopUpdates.test.ts`, `apps/desktop/src/settings/DesktopClientSettings.test.ts`. On Windows, `DesktopUpdates`' Linux `.deb` test and its "marks the backend stop for an install as an update restart" test fail on path separators in upstream code (as of v0.1.15; the set has shifted between releases, and `DesktopClientSettings`' symlink test has failed there too); that is not merge breakage.
+Since v0.1.16 `pnpm check` replaces the old `tc`/`lint` scripts, and plain `vp lint`/`vp check` fail on the unknown `effecttsgo` plugin.
+
+Then run the fork-owned tests directly, e.g. `apps/web/src/lib/usageLimits.test.ts`, `apps/web/src/modelSelection.test.ts`, `packages/shared/src/serverSettings.test.ts`, `apps/desktop/src/updates/DesktopUpdates.test.ts`, `apps/desktop/src/settings/DesktopClientSettings.test.ts`. On Windows, `DesktopUpdates`' Linux `.deb` test and its "marks the backend stop for an install as an update restart" test fail on path separators in upstream code (as of v0.1.16; the set has shifted between releases, and `DesktopClientSettings`' symlink test has failed there too); that is not merge breakage.
 
 Also run `pnpm knip:check`. Upstream prunes tests between releases, and a script whose only other caller was a test becomes unused here once only a deleted workflow runs it (precedent: `scripts/generate-release-notes.ts` in v0.1.15). Add those to `knip.jsonc` with a `// Fork:` comment.
 
